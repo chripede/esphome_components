@@ -87,11 +87,13 @@ missing XTOP values.
 Optional PCB emulation sends a 20-byte frame (`0xF1 0x11 0x01 0x50 ...` + checksum)
 every `optional_pcb_send_interval` (default `1000ms`) via `queue_request()` (and
 immediately on `set_demand_control()` / `set_demand_control_step()` /
-`set_sg_ready_mode()` / `set_buffer_temp()` / `set_z1_room_temp()`): byte 6 bits
+`set_sg_ready_mode()` / `set_buffer_temp()` / `set_z1_room_temp()` /
+`set_z1_water_temp()`): byte 6 bits
 4–5 carry SG Ready mode (`0..3`), byte 14 carries Demand Control (`0xEB` = 100%
-down to `0x2B` = minimum), byte 8 carries the buffer temperature and byte 10 the
-Z1 room temperature (both as NTC 6.5 kΩ values via `temp2hex`, `0xFF` = not
-connected), and unused sensor bytes default to `0xFF`.
+down to `0x2B` = minimum), byte 8 carries the buffer temperature, byte 10 the
+Z1 room temperature and byte 16 the Z1 water temperature (all as NTC 6.5 kΩ
+values via `temp2hex`, `0xFF` = not connected), and unused sensor bytes default
+to `0xFF`.
 
 The checksum of an outgoing frame is computed as the two's complement of the
 sum of all preceding bytes: `(sum ^ 0xFF) + 1` (`commands.cpp:32-39`), stored

@@ -149,7 +149,7 @@ Thanks to [oxyde42](https://github.com/oxyde42) there is also an exmaple yaml co
 * **report_unsupported_values** (*Optional*, boolean): Publish the raw out-of-range value for numeric sensors whose field is not provided by the heat pump (for example `-128 °C`, `-78 °C`, `-4.0 K` or `-1`) instead of an unknown state. This option only affects numeric sensors. Text sensors always report `unknown` instead of `UNDEFINED`; binary sensors cannot distinguish an unset field from `false`. Defaults to `false`.
 * **uart_client_timeout** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Maximum idle time for the `uart_client_id` connection. If no request is sent from the UART client for this duration, the component will send a POLLING request to the heatpump. This will (hopefully) prevent the heatpump from becoming unresponsive. This feature can also be disabled by setting this option to `100ms` or lower. Defaults to `10s`.
 * **request_send_interval** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Minimum delay between UART requests. This can be increased for devices that need a larger gap between queued commands. Defaults to `250ms`.
-* **emulate_optional_pcb** (*Optional*, boolean): Emulates a physical Panasonic Optional PCB (`CZ-NS4P` / `CZ-NS5P`) by sending the 20-byte optional PCB telegram (`0xF1 0x11 0x01 0x50 ...`) periodically over UART. Also enabled automatically when `set_demand_control()`, `set_demand_control_step()`, `set_sg_ready_mode()`, `set_buffer_temp()`, or `set_z1_room_temp()` is called from a lambda. Defaults to `false`.
+* **emulate_optional_pcb** (*Optional*, boolean): Emulates a physical Panasonic Optional PCB (`CZ-NS4P` / `CZ-NS5P`) by sending the 20-byte optional PCB telegram (`0xF1 0x11 0x01 0x50 ...`) periodically over UART. Also enabled automatically when `set_demand_control()`, `set_demand_control_step()`, `set_sg_ready_mode()`, `set_buffer_temp()`, `set_z1_room_temp()`, or `set_z1_water_temp()` is called from a lambda. Defaults to `false`.
 * **optional_pcb_send_interval** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Interval for sending the periodic 20-byte Optional PCB telegram when `emulate_optional_pcb` is active. Defaults to `1000ms`.
 
 ### Optional PCB emulation (Demand Control, SG Ready & temperatures)
@@ -166,6 +166,8 @@ When `emulate_optional_pcb: true` is configured (or when any of the lambda helpe
   * Buffer temperature in °C (`-78`..`120`), written to byte 8 via the NTC 6.5 kΩ characteristic (`temp2hex`). H/J series only.
 * `set_z1_room_temp(float temp)`:
   * Z1 room temperature in °C (`-78`..`120`), written to byte 10 via the NTC 6.5 kΩ characteristic (`temp2hex`). H/J series only.
+* `set_z1_water_temp(float temp)`:
+  * Z1 water temperature in °C (`-78`..`120`), written to byte 16 via the NTC 6.5 kΩ characteristic (`temp2hex`). H/J series only.
 
 ### Model support
 

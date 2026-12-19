@@ -642,6 +642,19 @@ void PanasonicHeatpumpComponent::set_z1_room_temp(float temp) {
   }
 }
 
+void PanasonicHeatpumpComponent::set_z1_water_temp(float temp) {
+  if (temp < -78 || temp > 120) {
+    ESP_LOGW(TAG, "Invalid Z1 water temperature: %.1f (expected -78 to 120 C)", temp);
+    return;
+  }
+
+  this->optional_pcb_data_[16] = PanasonicCommand::temp2hex(temp);
+  this->emulate_optional_pcb_ = true;
+  if (this->request_queue_handle_ != nullptr) {
+    this->send_optional_pcb_request();
+  }
+}
+
 void PanasonicHeatpumpComponent::queue_request(const std::vector<uint8_t>& message) {
   auto* cmd = new std::vector<uint8_t>(message);
 

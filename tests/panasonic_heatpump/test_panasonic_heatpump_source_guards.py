@@ -191,6 +191,7 @@ def test_optional_pcb_buffer_and_send_interval():
     assert "void set_sg_ready_mode(uint8_t mode);" in header
     assert "void set_buffer_temp(float temp);" in header
     assert "void set_z1_room_temp(float temp);" in header
+    assert "void set_z1_water_temp(float temp);" in header
 
 
 def test_optional_pcb_setters_validate_and_send():
@@ -234,6 +235,14 @@ def test_optional_pcb_setters_validate_and_send():
     )
     assert "this->emulate_optional_pcb_ = true;" in room_body
     assert "this->send_optional_pcb_request();" in room_body
+
+    water_body = _function_body(source, "set_z1_water_temp")
+    assert "temp < -78 || temp > 120" in water_body
+    assert (
+        "this->optional_pcb_data_[16] = PanasonicCommand::temp2hex(temp);" in water_body
+    )
+    assert "this->emulate_optional_pcb_ = true;" in water_body
+    assert "this->send_optional_pcb_request();" in water_body
 
     send_body = _function_body(source, "send_optional_pcb_request")
     assert "PanasonicCommand::calcChecksum(message, message.size())" in send_body

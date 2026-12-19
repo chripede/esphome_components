@@ -1,13 +1,14 @@
 # State
 
-Snapshot: 2026-12-13. Update this file at the end of every larger task.
+Snapshot: 2026-12-19. Update this file at the end of every larger task.
 
 ## Current focus
 
-Optional PCB emulation extended with `set_buffer_temp()` and `set_z1_room_temp()`
-(Celsius → NTC 6,5 kΩ via `temp2hex`, bytes 8 and 10) in `panasonic_heatpump`
-(version unchanged `0.0.12`). Not committed yet. Existing demand control / SG Ready emulation
-(`0.0.12`) is committed (`cec3879`..`8557ad8`).
+Optional PCB emulation extended with `set_z1_water_temp()` (Celsius → NTC 6,5 kΩ
+via `temp2hex`, byte 16) in `panasonic_heatpump` (version unchanged `0.0.12`).
+Not committed yet. Buffer/room emulation (`set_buffer_temp()`,
+`set_z1_room_temp()`, bytes 8/10) is committed (`4d60b4a`); demand control /
+SG Ready emulation (`0.0.12`) is committed (`cec3879`..`8557ad8`).
 
 ## Open tasks
 
@@ -45,9 +46,11 @@ diagnosing a reported value or a lost connection.
 
 ## Recent changes
 
-- 2026-12-18 `set_buffer_temp()` / `set_z1_room_temp()` added (Celsius → NTC via
-  `temp2hex`, bytes 8/10), byte 12–16 comments corrected to the spec layout,
-  version unchanged `0.0.12`. Not committed.
+- 2026-12-19 `set_z1_water_temp()` added (Celsius → NTC via `temp2hex`,
+  byte 16), version unchanged `0.0.12`. Not committed.
+- 2026-12-18 `4d60b4a` `set_buffer_temp()` / `set_z1_room_temp()` added
+  (Celsius → NTC via `temp2hex`, bytes 8/10), byte 12–16 comments corrected to
+  the spec layout, version unchanged `0.0.12`.
 - 2026-12-13 `send_request()` now waits while `receive_from_uart()` is actively
   reading an incoming heat pump frame (`heatpump_uart_receiving_`), preventing
   queued Optional PCB and other requests from transmitting mid-response.
