@@ -95,6 +95,17 @@ Z1 room temperature and byte 16 the Z1 water temperature (all as NTC 6.5 kΩ
 values via `temp2hex`, `0xFF` = not connected), and unused sensor bytes default
 to `0xFF`.
 
+The heat pump's 20-byte Optional PCB response (`0x71 ... 0x50 ...`) carries the
+output flags in bytes 4 and 5, decoded exactly like HeishaMon's `getOptDataValue()`
+and published as `opt0`-`opt6`: byte 4 bit 7 = Z1 water pump, bits 6-5 = Z1
+mixing valve, bit 4 = Z2 water pump, bits 3-2 = Z2 mixing valve, bit 1 = pool
+water pump, bit 0 = solar water pump; byte 5 bit 0 = alarm state. The component
+echoes byte 4 and 5 back into the next outgoing telegram, so the emulation
+reports the real pump/valve/alarm state instead of forcing `0x00`. The mixing
+valve fields use the raw 2-bit value `0..3` (Off / Decrease / Increase /
+Invalid) via the `getBit6and5()` / `getBit3and2Raw()` helpers, not the `-1`
+offset of the standard bit helpers.
+
 The checksum of an outgoing frame is computed as the two's complement of the
 sum of all preceding bytes: `(sum ^ 0xFF) + 1` (`commands.cpp:32-39`), stored
 via `command_message_.back() = calcChecksum(command_message_, size() - 1)`

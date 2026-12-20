@@ -36,6 +36,7 @@ enum LoopState : uint8_t {
   PUBLISH_CLIMATE,
   PUBLISH_WATER_HEATER,
   PUBLISH_EXTRA_SENSOR,
+  PUBLISH_OPTIONAL_PCB,
   SEND_REQUEST,
   RESTART_LOOP,
 };
@@ -125,6 +126,9 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   void add_binary_sensor(PanasonicHeatpumpEntity* binary_sensor) {
     binary_sensors_.push_back(binary_sensor);
   }
+  void add_optional_pcb_binary_sensor(PanasonicHeatpumpEntity* binary_sensor) {
+    optional_pcb_binary_sensors_.push_back(binary_sensor);
+  }
   void add_climate(PanasonicHeatpumpEntity* climate) {
     climates_.push_back(climate);
   }
@@ -145,6 +149,9 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   }
   void add_text_sensor(PanasonicHeatpumpEntity* text_sensor) {
     text_sensors_.push_back(text_sensor);
+  }
+  void add_optional_pcb_text_sensor(PanasonicHeatpumpEntity* text_sensor) {
+    optional_pcb_text_sensors_.push_back(text_sensor);
   }
   void add_extra_sensor(PanasonicHeatpumpEntity* sensor) {
     extra_sensors_.push_back(sensor);
@@ -176,6 +183,7 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   uart::UARTComponent* uart_client_{nullptr};
   std::vector<uint8_t> heatpump_default_message_;
   std::vector<uint8_t> heatpump_extra_message_;
+  std::vector<uint8_t> heatpump_optional_pcb_message_;
   std::vector<uint8_t> command_message_;
   static const uint32_t DEFAULT_OPTIONAL_PCB_SEND_INTERVAL{1000};  // 1000 ms
   uint32_t optional_pcb_send_interval_{DEFAULT_OPTIONAL_PCB_SEND_INTERVAL};
@@ -212,6 +220,8 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   std::vector<PanasonicHeatpumpEntity*> sensors_;
   std::vector<PanasonicHeatpumpEntity*> switches_;
   std::vector<PanasonicHeatpumpEntity*> text_sensors_;
+  std::vector<PanasonicHeatpumpEntity*> optional_pcb_binary_sensors_;
+  std::vector<PanasonicHeatpumpEntity*> optional_pcb_text_sensors_;
   std::vector<PanasonicHeatpumpEntity*> extra_sensors_;
 
   // uart message functions

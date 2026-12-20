@@ -24,6 +24,13 @@ class PanasonicDecode {
   static int getBit1and0(uint8_t input);
   static int getBit5and4and3(uint8_t input);
   static int getBit2and1and0(uint8_t input);
+  // Raw single- and 2-bit extractors for the optional PCB output flags (OPT0-6),
+  // matching HeishaMon's getOptDataValue() exactly (no -1 offset).
+  static int getBit6and5(uint8_t input);
+  static int getBit4(uint8_t input);
+  static int getBit3and2Raw(uint8_t input);
+  static int getBit1(uint8_t input);
+  static int getBit0(uint8_t input);
   static int getByteMinus1(uint8_t input);
   static int getByteMinus128(uint8_t input);
   static int getBit3and2Times3(uint8_t input);

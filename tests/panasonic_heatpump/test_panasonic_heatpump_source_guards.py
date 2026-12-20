@@ -28,6 +28,18 @@ SENSOR_CPP_PATH = os.path.join(
 TEXT_SENSOR_CPP_PATH = os.path.join(
     COMPONENT_PATH, "text_sensor", "panasonic_heatpump_text_sensor.cpp"
 )
+BINARY_SENSOR_HEADER_PATH = os.path.join(
+    COMPONENT_PATH, "binary_sensor", "panasonic_heatpump_binary_sensor.h"
+)
+BINARY_SENSOR_CPP_PATH = os.path.join(
+    COMPONENT_PATH, "binary_sensor", "panasonic_heatpump_binary_sensor.cpp"
+)
+BINARY_SENSOR_INIT_PATH = os.path.join(COMPONENT_PATH, "binary_sensor", "__init__.py")
+TEXT_SENSOR_HEADER_PATH = os.path.join(
+    COMPONENT_PATH, "text_sensor", "panasonic_heatpump_text_sensor.h"
+)
+TEXT_SENSOR_INIT_PATH = os.path.join(COMPONENT_PATH, "text_sensor", "__init__.py")
+DECODE_CPP_PATH = os.path.join(COMPONENT_PATH, "decode.cpp")
 SELECT_CPP_PATH = os.path.join(
     COMPONENT_PATH, "select", "panasonic_heatpump_select.cpp"
 )
@@ -298,6 +310,113 @@ def test_optional_pcb_response_is_accepted_and_handled():
 
     loop_body = _function_body(source, "loop")
     assert "case ResponseType::OPTIONAL_PCB:" in loop_body
+
+
+OPT_BINARY_IDS = ["CONF_OPT0", "CONF_OPT2", "CONF_OPT4", "CONF_OPT5", "CONF_OPT6"]
+OPT_TEXT_IDS = ["CONF_OPT1", "CONF_OPT3"]
+
+
+def _id_list(source, marker):
+    """Extract CONF_* identifiers from a bracketed list/block starting at marker."""
+    body = _body_after(source, source.index(marker))
+    return re.findall(r"CONF_(?:TOP|OPT|UART_CLIENT_TIMED_OUT)\w*", body)
+
+
+def test_optional_pcb_entity_ids_match_types_and_enum():
+    """OPT IDs must be appended after the TOP IDs in both TYPES and the C++ enum."""
+    cases = [
+        (
+            BINARY_SENSOR_INIT_PATH,
+            "TYPES = [",
+            BINARY_SENSOR_HEADER_PATH,
+            "enum BinarySensorIds",
+            OPT_BINARY_IDS,
+        ),
+        (
+            TEXT_SENSOR_INIT_PATH,
+            "TYPES = [",
+            TEXT_SENSOR_HEADER_PATH,
+            "enum TextSensorIds",
+            OPT_TEXT_IDS,
+        ),
+    ]
+    for init_path, types_marker, header_path, enum_marker, opt_ids in cases:
+        types_ids = _id_list(_read_file(init_path), types_marker)
+        enum_ids = _id_list(_read_file(header_path), enum_marker)
+        assert types_ids == enum_ids, "TYPES order and C++ enum order must be identical"
+        assert (
+            types_ids[-len(opt_ids) :] == opt_ids
+        ), "OPT IDs must be appended at the end"
+
+
+def test_optional_pcb_output_flags_decode_from_bytes_4_5():
+    """OPT0-6 must decode from bytes 4/5 of the received Optional PCB response."""
+    binary_cpp = _read_file(BINARY_SENSOR_CPP_PATH)
+    binary_body = _body_after(
+        binary_cpp,
+        binary_cpp.index("void PanasonicHeatpumpBinarySensor::publish_new_state("),
+    )
+    assert "case BinarySensorIds::CONF_OPT0:" in binary_body
+    assert "PanasonicDecode::getBit7(data[4]) == 1" in binary_body
+    assert "case BinarySensorIds::CONF_OPT2:" in binary_body
+    assert "PanasonicDecode::getBit4(data[4]) == 1" in binary_body
+    assert "case BinarySensorIds::CONF_OPT4:" in binary_body
+    assert "PanasonicDecode::getBit1(data[4]) == 1" in binary_body
+    assert "case BinarySensorIds::CONF_OPT5:" in binary_body
+    assert "PanasonicDecode::getBit0(data[4]) == 1" in binary_body
+    assert "case BinarySensorIds::CONF_OPT6:" in binary_body
+    assert "PanasonicDecode::getBit0(data[5]) == 1" in binary_body
+
+    text_cpp = _read_file(TEXT_SENSOR_CPP_PATH)
+    text_body = _body_after(
+        text_cpp, text_cpp.index("void PanasonicHeatpumpTextSensor::publish_new_state(")
+    )
+    assert "case TextSensorIds::CONF_OPT1:" in text_body
+    assert "PanasonicDecode::getBit6and5(data[4])" in text_body
+    assert "case TextSensorIds::CONF_OPT3:" in text_body
+    assert "PanasonicDecode::getBit3and2Raw(data[4])" in text_body
+    assert "PanasonicDecode::MixingValve" in text_body
+
+
+def test_optional_pcb_raw_bit_helpers():
+    """The OPT bit extractors must be raw (no -1 offset), matching HeishaMon."""
+    decode_cpp = _read_file(DECODE_CPP_PATH)
+    assert "(input >> 5) & 0b11" in decode_cpp  # getBit6and5
+    assert "(input >> 4) & 1" in decode_cpp  # getBit4
+    assert "(input >> 2) & 0b11" in decode_cpp  # getBit3and2Raw
+    assert "(input >> 1) & 1" in decode_cpp  # getBit1
+    assert "return input & 1;" in decode_cpp  # getBit0
+
+
+def test_optional_pcb_outputs_published_from_received_response():
+    """The received Optional PCB response must be stored, echoed, and published."""
+    header = _read_file(HEADER_PATH)
+    assert "PUBLISH_OPTIONAL_PCB" in _body_after(header, header.index("enum LoopState"))
+    assert "std::vector<uint8_t> heatpump_optional_pcb_message_;" in header
+    assert (
+        "std::vector<PanasonicHeatpumpEntity*> optional_pcb_binary_sensors_;" in header
+    )
+    assert "std::vector<PanasonicHeatpumpEntity*> optional_pcb_text_sensors_;" in header
+    assert "void add_optional_pcb_binary_sensor(" in header
+    assert "void add_optional_pcb_text_sensor(" in header
+
+    source = _read_source()
+    read_body = _body_after(
+        source, source.index("ResponseType PanasonicHeatpumpComponent::read_response(")
+    )
+    assert "heatpump_optional_pcb_message_ = std::move(*message);" in read_body
+    assert (
+        "optional_pcb_data_[4] = this->heatpump_optional_pcb_message_[4];" in read_body
+    )
+    assert (
+        "optional_pcb_data_[5] = this->heatpump_optional_pcb_message_[5];" in read_body
+    )
+
+    loop_body = _function_body(source, "loop")
+    assert "case LoopState::PUBLISH_OPTIONAL_PCB:" in loop_body
+    assert "optional_pcb_binary_sensors_" in loop_body
+    assert "optional_pcb_text_sensors_" in loop_body
+    assert "publish_new_state(this->heatpump_optional_pcb_message_)" in loop_body
 
 
 def test_send_request_waits_for_active_heatpump_receive():

@@ -169,6 +169,8 @@ When `emulate_optional_pcb: true` is configured (or when any of the lambda helpe
 * `set_z1_water_temp(float temp)`:
   * Z1 water temperature in °C (`-78`..`120`), written to byte 16 via the NTC 6.5 kΩ characteristic (`temp2hex`). H/J series only.
 
+When `emulate_optional_pcb` is active, the component also publishes the Optional PCB output flags that the heat pump reports in its response (bytes 4/5): `opt0` (Z1 water pump), `opt2` (Z2 water pump), `opt4` (pool water pump), `opt5` (solar water pump) and `opt6` (alarm state) as binary sensors, and `opt1` / `opt3` (Z1 / Z2 mixing valve) as text sensors (`Off`, `Decrease`, `Increase`, `Invalid`).
+
 ### Model support
 
 Not every TOP or SET is available on every heat pump model. A field that the heat pump does not provide reads `0` (or `0x32` for the optional zone, buffer, solar and pool water sensors) and is still passed through the normal formula, so it can show an impossible value such as `-128 °C`, `-78 °C`, `-4.0 K`, `-0.1 kW` or `-5 min`. Those values are not measurement errors; the model simply does not report that field.
@@ -563,6 +565,16 @@ binary_sensor:
       name: "Bivalent External Pump"
     top194:
       name: "Defrost Signal"
+    opt0:
+      name: "Z1 Water Pump"
+    opt2:
+      name: "Z2 Water Pump"
+    opt4:
+      name: "Pool Water Pump"
+    opt5:
+      name: "Solar Water Pump"
+    opt6:
+      name: "Alarm State"
 ```
 
 ### Text Sensors
@@ -637,6 +649,10 @@ text_sensor:
       name: "Extra Pump Mode"
     top198:
       name: "Heat Pump Type"
+    opt1:
+      name: "Z1 Mixing Valve"
+    opt3:
+      name: "Z2 Mixing Valve"
 ```
 
 ### Numbers

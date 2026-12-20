@@ -125,6 +125,8 @@ void PanasonicHeatpumpComponent::loop() {
       this->loop_state_ = LoopState::PUBLISH_EXTRA_SENSOR;
       break;
     case ResponseType::OPTIONAL_PCB:
+      this->loop_state_ = LoopState::PUBLISH_OPTIONAL_PCB;
+      break;
     default:
       this->loop_state_ = LoopState::SEND_REQUEST;
       break;
@@ -182,6 +184,15 @@ void PanasonicHeatpumpComponent::loop() {
   case LoopState::PUBLISH_EXTRA_SENSOR:
     for (auto* entity : this->extra_sensors_) {
       entity->publish_new_state(this->heatpump_extra_message_);
+    }
+    this->loop_state_ = LoopState::SEND_REQUEST;
+    break;
+  case LoopState::PUBLISH_OPTIONAL_PCB:
+    for (auto* entity : this->optional_pcb_binary_sensors_) {
+      entity->publish_new_state(this->heatpump_optional_pcb_message_);
+    }
+    for (auto* entity : this->optional_pcb_text_sensors_) {
+      entity->publish_new_state(this->heatpump_optional_pcb_message_);
     }
     this->loop_state_ = LoopState::SEND_REQUEST;
     break;
@@ -404,6 +415,15 @@ ResponseType PanasonicHeatpumpComponent::read_response() {
   } else if (type == 0x50) {
     ESP_LOGD(TAG, "Received optional PCB response");
     responseType = ResponseType::OPTIONAL_PCB;
+    this->heatpump_optional_pcb_message_ = std::move(*message);
+
+    // Echo the pump / mixing valve (byte 4) and alarm (byte 5) state back to the
+    // heat pump in the next optional PCB telegram, as HeishaMon does, so the
+    // emulation reflects the real pump/valve state instead of forcing 0x00.
+    if (this->heatpump_optional_pcb_message_.size() > 5) {
+      this->optional_pcb_data_[4] = this->heatpump_optional_pcb_message_[4];
+      this->optional_pcb_data_[5] = this->heatpump_optional_pcb_message_[5];
+    }
   } else {
     ESP_LOGW(TAG, "Unknown response type in byte 3: 0x%02X", type);
     responseType = ResponseType::UNKNOWN;

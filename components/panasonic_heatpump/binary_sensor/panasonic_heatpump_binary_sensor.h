@@ -47,6 +47,11 @@ enum BinarySensorIds : uint8_t {
   CONF_TOP179,
   CONF_TOP181,
   CONF_TOP194,
+  CONF_OPT0,
+  CONF_OPT2,
+  CONF_OPT4,
+  CONF_OPT5,
+  CONF_OPT6,
 };
 
 class PanasonicHeatpumpBinarySensor : public binary_sensor::BinarySensor,

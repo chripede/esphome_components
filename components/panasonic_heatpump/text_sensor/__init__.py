@@ -62,6 +62,11 @@ CONF_TOP182 = "top182"  # Extra Pump Use
 CONF_TOP183 = "top183"  # Extra Pump Mode
 CONF_TOP198 = "top198"  # Heat Pump Type
 
+CONF_OPT1 = "opt1"  # Z1 Mixing Valve
+CONF_OPT3 = "opt3"  # Z2 Mixing Valve
+
+OPT_TYPES = [CONF_OPT1, CONF_OPT3]
+
 TYPES = [
     CONF_TOP4,
     CONF_TOP17,
@@ -95,6 +100,8 @@ TYPES = [
     CONF_TOP182,
     CONF_TOP183,
     CONF_TOP198,
+    CONF_OPT1,
+    CONF_OPT3,
 ]
 
 PanasonicHeatpumpTextSensor = panasonic_heatpump_ns.class_(
@@ -234,6 +241,14 @@ CONFIG_SCHEMA = cv.Schema(
             PanasonicHeatpumpTextSensor,
             icon=ICON_MODEL,
         ),
+        cv.Optional(CONF_OPT1): text_sensor.text_sensor_schema(
+            PanasonicHeatpumpTextSensor,
+            icon=ICON_VALVE,
+        ),
+        cv.Optional(CONF_OPT3): text_sensor.text_sensor_schema(
+            PanasonicHeatpumpTextSensor,
+            icon=ICON_VALVE,
+        ),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
@@ -246,4 +261,7 @@ async def to_code(config):
             await cg.register_component(var, child_config)
             cg.add(var.set_parent(parent))
             cg.add(var.set_id(index))
-            cg.add(parent.add_text_sensor(var))
+            if key in OPT_TYPES:
+                cg.add(parent.add_optional_pcb_text_sensor(var))
+            else:
+                cg.add(parent.add_text_sensor(var))

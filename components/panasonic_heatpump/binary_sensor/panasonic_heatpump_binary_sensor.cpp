@@ -215,6 +215,31 @@ void PanasonicHeatpumpBinarySensor::publish_new_state(const std::vector<uint8_t>
     if (this->has_state() && this->state == new_state)
       return;
     break;
+  case BinarySensorIds::CONF_OPT0:
+    new_state = PanasonicDecode::getBit7(data[4]) == 1;
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case BinarySensorIds::CONF_OPT2:
+    new_state = PanasonicDecode::getBit4(data[4]) == 1;
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case BinarySensorIds::CONF_OPT4:
+    new_state = PanasonicDecode::getBit1(data[4]) == 1;
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case BinarySensorIds::CONF_OPT5:
+    new_state = PanasonicDecode::getBit0(data[4]) == 1;
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case BinarySensorIds::CONF_OPT6:
+    new_state = PanasonicDecode::getBit0(data[5]) == 1;
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
   default:
     return;
   };

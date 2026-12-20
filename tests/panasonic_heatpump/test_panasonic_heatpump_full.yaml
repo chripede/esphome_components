@@ -404,6 +404,17 @@ binary_sensor:
     top194:
       name: "Defrost Signal"
 
+    opt0:
+      name: "Z1 Water Pump"
+    opt2:
+      name: "Z2 Water Pump"
+    opt4:
+      name: "Pool Water Pump"
+    opt5:
+      name: "Solar Water Pump"
+    opt6:
+      name: "Alarm State"
+
 # Test all text sensors
 text_sensor:
   - platform: panasonic_heatpump
@@ -469,6 +480,11 @@ text_sensor:
       name: "Extra Pump Mode"
     top198:
       name: "Heat Pump Type"
+
+    opt1:
+      name: "Z1 Mixing Valve"
+    opt3:
+      name: "Z2 Mixing Valve"
 
 # Test all number controls
 number:

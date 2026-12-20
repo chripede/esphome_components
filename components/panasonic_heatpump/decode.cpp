@@ -156,6 +156,30 @@ int PanasonicDecode::getBit2and1and0(uint8_t input) {
   return (input & 0b111) - 1;
 }
 
+// Raw extractors for the optional PCB output flags (OPT0-6), matching HeishaMon's
+// getOptDataValue() exactly: the 2-bit fields are used directly (0-3) and the
+// single-bit fields return 0/1, so they map straight onto the MixingValve/OffOn
+// tables without the -1 offset used by the standard 2-bit helpers.
+int PanasonicDecode::getBit6and5(uint8_t input) {
+  return (input >> 5) & 0b11;
+}
+
+int PanasonicDecode::getBit4(uint8_t input) {
+  return (input >> 4) & 1;
+}
+
+int PanasonicDecode::getBit3and2Raw(uint8_t input) {
+  return (input >> 2) & 0b11;
+}
+
+int PanasonicDecode::getBit1(uint8_t input) {
+  return (input >> 1) & 1;
+}
+
+int PanasonicDecode::getBit0(uint8_t input) {
+  return input & 1;
+}
+
 int PanasonicDecode::getByteMinus1(uint8_t input) {
   return (int)input - 1;
 }

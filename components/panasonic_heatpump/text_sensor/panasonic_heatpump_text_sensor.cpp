@@ -185,6 +185,16 @@ void PanasonicHeatpumpTextSensor::publish_new_state(const std::vector<uint8_t>& 
     if (this->has_state() && this->get_state() == new_state)
       return;
     break;
+  case TextSensorIds::CONF_OPT1:
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::MixingValve, PanasonicDecode::getBit6and5(data[4]));
+    if (this->has_state() && this->get_state() == new_state)
+      return;
+    break;
+  case TextSensorIds::CONF_OPT3:
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::MixingValve, PanasonicDecode::getBit3and2Raw(data[4]));
+    if (this->has_state() && this->get_state() == new_state)
+      return;
+    break;
   default:
     return;
   };

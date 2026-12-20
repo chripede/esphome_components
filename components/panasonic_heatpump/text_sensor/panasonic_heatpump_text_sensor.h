@@ -39,6 +39,8 @@ enum TextSensorIds : uint8_t {
   CONF_TOP182,
   CONF_TOP183,
   CONF_TOP198,
+  CONF_OPT1,
+  CONF_OPT3,
 };
 
 class PanasonicHeatpumpTextSensor : public text_sensor::TextSensor,

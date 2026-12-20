@@ -71,6 +71,14 @@ CONF_TOP179 = "top179"  # Anti Stick Mode
 CONF_TOP181 = "top181"  # Bivalent External Pump
 CONF_TOP194 = "top194"  # Defrost Signal
 
+CONF_OPT0 = "opt0"  # Z1 Water Pump
+CONF_OPT2 = "opt2"  # Z2 Water Pump
+CONF_OPT4 = "opt4"  # Pool Water Pump
+CONF_OPT5 = "opt5"  # Solar Water Pump
+CONF_OPT6 = "opt6"  # Alarm State
+
+OPT_TYPES = [CONF_OPT0, CONF_OPT2, CONF_OPT4, CONF_OPT5, CONF_OPT6]
+
 TYPES = [
     CONF_UART_CLIENT_TIMED_OUT,
     CONF_TOP0,
@@ -112,6 +120,11 @@ TYPES = [
     CONF_TOP179,
     CONF_TOP181,
     CONF_TOP194,
+    CONF_OPT0,
+    CONF_OPT2,
+    CONF_OPT4,
+    CONF_OPT5,
+    CONF_OPT6,
 ]
 
 PanasonicHeatpumpBinarySensor = panasonic_heatpump_ns.class_(
@@ -282,6 +295,26 @@ CONFIG_SCHEMA = cv.Schema(
             PanasonicHeatpumpBinarySensor,
             icon=ICON_DEFROST,
         ),
+        cv.Optional(CONF_OPT0): binary_sensor.binary_sensor_schema(
+            PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
+        ),
+        cv.Optional(CONF_OPT2): binary_sensor.binary_sensor_schema(
+            PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
+        ),
+        cv.Optional(CONF_OPT4): binary_sensor.binary_sensor_schema(
+            PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
+        ),
+        cv.Optional(CONF_OPT5): binary_sensor.binary_sensor_schema(
+            PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
+        ),
+        cv.Optional(CONF_OPT6): binary_sensor.binary_sensor_schema(
+            PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_PROBLEM,
+        ),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
@@ -294,4 +327,7 @@ async def to_code(config):
             await cg.register_component(var, child_config)
             cg.add(var.set_parent(parent))
             cg.add(var.set_id(index))
-            cg.add(parent.add_binary_sensor(var))
+            if key in OPT_TYPES:
+                cg.add(parent.add_optional_pcb_binary_sensor(var))
+            else:
+                cg.add(parent.add_binary_sensor(var))
