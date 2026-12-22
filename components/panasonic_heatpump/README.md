@@ -149,10 +149,10 @@ Thanks to [oxyde42](https://github.com/oxyde42) there is also an exmaple yaml co
 * **report_unsupported_values** (*Optional*, boolean): Publish the raw out-of-range value for numeric sensors whose field is not provided by the heat pump (for example `-128 °C`, `-78 °C`, `-4.0 K` or `-1`) instead of an unknown state. This option only affects numeric sensors. Text sensors always report `unknown` instead of `UNDEFINED`; binary sensors cannot distinguish an unset field from `false`. Defaults to `false`.
 * **uart_client_timeout** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Maximum idle time for the `uart_client_id` connection. If no request is sent from the UART client for this duration, the component will send a POLLING request to the heatpump. This will (hopefully) prevent the heatpump from becoming unresponsive. This feature can also be disabled by setting this option to `100ms` or lower. Defaults to `10s`.
 * **request_send_interval** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Minimum delay between UART requests. This can be increased for devices that need a larger gap between queued commands. Defaults to `250ms`.
-* **emulate_optional_pcb** (*Optional*, boolean): Emulates a physical Panasonic Optional PCB (`CZ-NS4P` / `CZ-NS5P`) by sending the 20-byte optional PCB telegram (`0xF1 0x11 0x01 0x50 ...`) periodically over UART. Also enabled automatically when `set_demand_control()`, `set_demand_control_step()`, `set_sg_ready_mode()`, `set_buffer_temp()`, `set_z1_room_temp()`, or `set_z1_water_temp()` is called from a lambda. Defaults to `false`.
+* **emulate_optional_pcb** (*Optional*, boolean): Emulates a physical Panasonic Optional PCB (`CZ-NS4P` / `CZ-NS5P`) by sending the 20-byte optional PCB telegram (`0xF1 0x11 0x01 0x50 ...`) periodically over UART. Also enabled automatically when `set_demand_control()`, `set_demand_control_step()`, `set_sg_ready_mode()`, `set_buffer_temp()`, `set_z1_room_temp()`, `set_z1_water_temp()`, `set_pool_temp()`, `set_z2_room_temp()`, `set_z2_water_temp()`, `set_solar_temp()`, `set_heat_cool_mode()`, `set_compressor_state()`, `set_external_thermostat_1()`, or `set_external_thermostat_2()` is called from a lambda. Defaults to `false`.
 * **optional_pcb_send_interval** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Interval for sending the periodic 20-byte Optional PCB telegram when `emulate_optional_pcb` is active. Defaults to `1000ms`.
 
-### Optional PCB emulation (Demand Control, SG Ready & temperatures)
+### Optional PCB emulation (Demand Control, SG Ready, temperatures & outputs)
 
 When `emulate_optional_pcb: true` is configured (or when any of the lambda helpers is called), the component exposes these public C++ methods on `PanasonicHeatpumpComponent`:
 
@@ -168,6 +168,22 @@ When `emulate_optional_pcb: true` is configured (or when any of the lambda helpe
   * Z1 room temperature in °C (`-78`..`120`), written to byte 10 via the NTC 6.5 kΩ characteristic (`temp2hex`). H/J series only.
 * `set_z1_water_temp(float temp)`:
   * Z1 water temperature in °C (`-78`..`120`), written to byte 16 via the NTC 6.5 kΩ characteristic (`temp2hex`). H/J series only.
+* `set_pool_temp(float temp)`:
+  * Pool temperature in °C (`-78`..`120`), written to byte 7 via the NTC 6.5 kΩ characteristic (`temp2hex`).
+* `set_z2_room_temp(float temp)`:
+  * Z2 room temperature in °C (`-78`..`120`), written to byte 11 via the NTC 6.5 kΩ characteristic (`temp2hex`).
+* `set_z2_water_temp(float temp)`:
+  * Z2 water temperature in °C (`-78`..`120`), written to byte 15 via the NTC 6.5 kΩ characteristic (`temp2hex`).
+* `set_solar_temp(float temp)`:
+  * Solar temperature in °C (`-78`..`120`), written to byte 13 via the NTC 6.5 kΩ characteristic (`temp2hex`).
+* `set_heat_cool_mode(uint8_t mode)`:
+  * Heat/Cool switch (`0`/`1`), written to bit 7 of byte 6.
+* `set_compressor_state(uint8_t state)`:
+  * Compressor state (`0` = off, `1` = on), written to bit 6 of byte 6.
+* `set_external_thermostat_1(uint8_t state)`:
+  * `0` = no demand, `1` = cool demand, `2` = heat demand, `3` = heat and cool demand, written to bits 3–2 of byte 6. H/J series only.
+* `set_external_thermostat_2(uint8_t state)`:
+  * `0` = no demand, `1` = cool demand, `2` = heat demand, `3` = heat and cool demand, written to bits 1–0 of byte 6.
 
 When `emulate_optional_pcb` is active, the component also publishes the Optional PCB output flags that the heat pump reports in its response (bytes 4/5): `opt0` (Z1 water pump), `opt2` (Z2 water pump), `opt4` (pool water pump), `opt5` (solar water pump) and `opt6` (alarm state) as binary sensors, and `opt1` / `opt3` (Z1 / Z2 mixing valve) as text sensors (`Off`, `Decrease`, `Increase`, `Invalid`).
 

@@ -122,6 +122,14 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   void set_buffer_temp(float temp);
   void set_z1_room_temp(float temp);
   void set_z1_water_temp(float temp);
+  void set_pool_temp(float temp);
+  void set_z2_room_temp(float temp);
+  void set_z2_water_temp(float temp);
+  void set_solar_temp(float temp);
+  void set_heat_cool_mode(uint8_t mode);
+  void set_compressor_state(uint8_t state);
+  void set_external_thermostat_1(uint8_t state);
+  void set_external_thermostat_2(uint8_t state);
   // entity functions
   void add_binary_sensor(PanasonicHeatpumpEntity* binary_sensor) {
     binary_sensors_.push_back(binary_sensor);

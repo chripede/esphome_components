@@ -86,14 +86,14 @@ missing XTOP values.
 
 Optional PCB emulation sends a 20-byte frame (`0xF1 0x11 0x01 0x50 ...` + checksum)
 every `optional_pcb_send_interval` (default `1000ms`) via `queue_request()` (and
-immediately on `set_demand_control()` / `set_demand_control_step()` /
-`set_sg_ready_mode()` / `set_buffer_temp()` / `set_z1_room_temp()` /
-`set_z1_water_temp()`): byte 6 bits
-4–5 carry SG Ready mode (`0..3`), byte 14 carries Demand Control (`0xEB` = 100%
-down to `0x2B` = minimum), byte 8 carries the buffer temperature, byte 10 the
-Z1 room temperature and byte 16 the Z1 water temperature (all as NTC 6.5 kΩ
-values via `temp2hex`, `0xFF` = not connected), and unused sensor bytes default
-to `0xFF`.
+immediately on any `set_*()` optional PCB setter). Byte 6 carries the control
+bits (bit 7 = heat/cool switch, bit 6 = compressor state, bits 5–4 = SG Ready
+mode `0..3`, bits 3–2 = external thermostat 1 `0..3`, bits 1–0 = external
+thermostat 2 `0..3`), byte 14 carries Demand Control (`0xEB` = 100% down to
+`0x2B` = minimum), and bytes 7, 8, 10, 11, 13, 15 and 16 carry the pool, buffer,
+Z1 room, Z2 room, solar, Z2 water and Z1 water temperatures (all as NTC 6.5 kΩ
+values via `temp2hex`, `0xFF` = not connected); unused sensor bytes default to
+`0xFF`.
 
 The heat pump's 20-byte Optional PCB response (`0x71 ... 0x50 ...`) carries the
 output flags in bytes 4 and 5, decoded exactly like HeishaMon's `getOptDataValue()`

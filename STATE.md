@@ -1,16 +1,17 @@
 # State
 
-Snapshot: 2026-12-20. Update this file at the end of every larger task.
+Snapshot: 2026-12-22. Update this file at the end of every larger task.
 
 ## Current focus
 
-Optional PCB output flags (`opt0`-`opt6`) added: the component stores the received
-20-byte `0x50` response, echoes bytes 4/5 back into the outgoing telegram, and
-publishes the pump/mixing-valve/alarm flags as `binary_sensor` (opt0/2/4/5/6) and
-`text_sensor` (opt1/3, raw 2-bit via `getBit6and5`/`getBit3and2Raw`) entities in
-`panasonic_heatpump` (version unchanged `0.0.12`). Not committed yet. Prior work
-(`set_z1_water_temp`, byte 16) is committed (`84acfe0`); buffer/room emulation
-(`4d60b4a`) and demand control / SG Ready (`cec3879`..`8557ad8`) are committed.
+Optional PCB emulation completed to parity with HeishaMon's `optionalCommands[]`
+(byte 9 `SetOptPCBByte9` deliberately skipped, undocumented): `set_pool_temp` (7),
+`set_z2_room_temp` (11), `set_z2_water_temp` (15), `set_solar_temp` (13), and the
+byte 6 bit-fields `set_heat_cool_mode` (bit 7), `set_compressor_state` (bit 6),
+`set_external_thermostat_1` (bits 3-2), `set_external_thermostat_2` (bits 1-0).
+Version unchanged `0.0.12`. Not committed yet. Optional PCB output flags
+(`opt0`-`opt6`) committed (`857d98e`); `set_z1_water_temp` (`84acfe0`);
+buffer/room (`4d60b4a`); demand control / SG Ready (`cec3879`..`8557ad8`).
 
 ## Open tasks
 
@@ -48,10 +49,14 @@ diagnosing a reported value or a lost connection.
 
 ## Recent changes
 
-- 2026-12-20 Optional PCB output flags (`opt0`-`opt6`) added: received 20-byte
-  `0x50` response stored and echoed (bytes 4/5), published as binary/text sensor
-  entities (raw 2-bit helpers `getBit6and5`/`getBit3and2Raw`), version unchanged
-  `0.0.12`. Not committed.
+- 2026-12-22 Remaining optional PCB setters added to parity with HeishaMon
+  (`set_pool_temp`/`set_z2_room_temp`/`set_z2_water_temp`/`set_solar_temp`,
+  `set_heat_cool_mode`/`set_compressor_state`/`set_external_thermostat_1/2`);
+  byte 9 skipped as undocumented. Version unchanged `0.0.12`. Not committed.
+- 2026-12-20 `857d98e` Optional PCB output flags (`opt0`-`opt6`) added: received
+  20-byte `0x50` response stored and echoed (bytes 4/5), published as binary/text
+  sensor entities (raw 2-bit helpers `getBit6and5`/`getBit3and2Raw`), version
+  unchanged `0.0.12`.
 - 2026-12-19 `84acfe0` `set_z1_water_temp()` added (Celsius → NTC via
   `temp2hex`, byte 16), version unchanged `0.0.12`.
 - 2026-12-18 `4d60b4a` `set_buffer_temp()` / `set_z1_room_temp()` added

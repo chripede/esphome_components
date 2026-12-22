@@ -204,6 +204,14 @@ def test_optional_pcb_buffer_and_send_interval():
     assert "void set_buffer_temp(float temp);" in header
     assert "void set_z1_room_temp(float temp);" in header
     assert "void set_z1_water_temp(float temp);" in header
+    assert "void set_pool_temp(float temp);" in header
+    assert "void set_z2_room_temp(float temp);" in header
+    assert "void set_z2_water_temp(float temp);" in header
+    assert "void set_solar_temp(float temp);" in header
+    assert "void set_heat_cool_mode(uint8_t mode);" in header
+    assert "void set_compressor_state(uint8_t state);" in header
+    assert "void set_external_thermostat_1(uint8_t state);" in header
+    assert "void set_external_thermostat_2(uint8_t state);" in header
 
 
 def test_optional_pcb_setters_validate_and_send():
@@ -255,6 +263,51 @@ def test_optional_pcb_setters_validate_and_send():
     )
     assert "this->emulate_optional_pcb_ = true;" in water_body
     assert "this->send_optional_pcb_request();" in water_body
+
+    # Remaining NTC temperature setters (bytes 7, 11, 15, 13)
+    for byte, setter in (
+        (7, "set_pool_temp"),
+        (11, "set_z2_room_temp"),
+        (15, "set_z2_water_temp"),
+        (13, "set_solar_temp"),
+    ):
+        body = _function_body(source, setter)
+        assert "temp < -78 || temp > 120" in body
+        assert (
+            f"this->optional_pcb_data_[{byte}] = PanasonicCommand::temp2hex(temp);"
+            in body
+        )
+        assert "this->emulate_optional_pcb_ = true;" in body
+        assert "this->send_optional_pcb_request();" in body
+
+    # Byte 6 bit-field setters, preserving the neighbouring bits via setByte6
+    for setter, check, byte6_call in (
+        (
+            "set_heat_cool_mode",
+            "mode > 1",
+            "setByte6(this->optional_pcb_data_[6], mode, 0b1, 7)",
+        ),
+        (
+            "set_compressor_state",
+            "state > 1",
+            "setByte6(this->optional_pcb_data_[6], state, 0b1, 6)",
+        ),
+        (
+            "set_external_thermostat_1",
+            "state > 3",
+            "setByte6(this->optional_pcb_data_[6], state, 0b11, 2)",
+        ),
+        (
+            "set_external_thermostat_2",
+            "state > 3",
+            "setByte6(this->optional_pcb_data_[6], state, 0b11, 0)",
+        ),
+    ):
+        body = _function_body(source, setter)
+        assert check in body
+        assert byte6_call in body
+        assert "this->emulate_optional_pcb_ = true;" in body
+        assert "this->send_optional_pcb_request();" in body
 
     send_body = _function_body(source, "send_optional_pcb_request")
     assert "PanasonicCommand::calcChecksum(message, message.size())" in send_body
